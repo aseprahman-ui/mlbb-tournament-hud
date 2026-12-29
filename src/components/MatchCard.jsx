@@ -3,8 +3,29 @@ import { Edit2, Check, X, Shield } from 'lucide-react';
 import { compressImage } from '../utils/imageHelper';
 import { getWinsRequired } from '../utils/bracketLogic';
 
+function getSlotPlaceholder(match, slotKey, allMatches = []) {
+  if (!allMatches || allMatches.length === 0) return 'Menunggu Pemenang';
+
+  const fromWin = allMatches.find(
+    (m) => m.nextMatchId === match.id && m.nextSlot === slotKey
+  );
+  if (fromWin) {
+    return `Menang ${fromWin.label || fromWin.id}`;
+  }
+
+  const fromLose = allMatches.find(
+    (m) => m.loserNextMatchId === match.id && m.loserNextSlot === slotKey
+  );
+  if (fromLose) {
+    return `Kalah ${fromLose.label || fromLose.id}`;
+  }
+
+  return 'Menunggu Pemenang';
+}
+
 export default function MatchCard({
   match,
+  allMatches = [],
   bestOf = 3,
   onWin,
   onScore,
@@ -68,6 +89,8 @@ export default function MatchCard({
         boxShadow: match.winner ? '0 0 14px rgba(52, 211, 153, 0.16)' : 'none',
         position: 'relative',
         zIndex: 2,
+        width: '100%',
+        boxSizing: 'border-box',
       }}
     >
       <input
@@ -84,7 +107,8 @@ export default function MatchCard({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '6px',
+          flexWrap: 'wrap',
+          gap: '4px 6px',
           padding: '4px 9px',
           background: '#04140f',
           borderBottom: '1px solid #134636',
@@ -134,21 +158,23 @@ export default function MatchCard({
 
         <div style={{ display: 'flex', gap: '6px' }}>
           {match.winToLabel && (
-            <span style={{ color: '#34d399' }}>W→{match.winToLabel}</span>
+            <span style={{ color: '#34d399', whiteSpace: 'nowrap' }}>W→{match.winToLabel}</span>
           )}
           {match.loseToLabel && match.loseToLabel !== 'GUGUR' && (
-            <span style={{ color: '#f87171' }}>L↓{match.loseToLabel}</span>
+            <span style={{ color: '#f87171', whiteSpace: 'nowrap' }}>L↓{match.loseToLabel}</span>
           )}
         </div>
       </div>
 
       {[
-        { team: match.team1, score: match.score1, slot: 'score1' },
-        { team: match.team2, score: match.score2, slot: 'score2' },
-      ].map(({ team, score, slot }, idx) => {
+        { team: match.team1, score: match.score1, slot: 'score1', slotKey: 'team1' },
+        { team: match.team2, score: match.score2, slot: 'score2', slotKey: 'team2' },
+      ].map(({ team, score, slot, slotKey }, idx) => {
         const isWinner = match.winner && team && match.winner.id === team.id;
         const isLoser = match.winner && team && match.winner.id !== team.id;
         const isEditing = team && editingTeamId === team.id;
+        const placeholderText = !team ? getSlotPlaceholder(match, slotKey, allMatches) : '';
+        const isLosePlaceholder = placeholderText.startsWith('Kalah ');
 
         return (
           <div
@@ -200,7 +226,7 @@ export default function MatchCard({
             )}
 
             {isEditing ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flex: 1, minWidth: 0 }}>
                 <input
                   value={tempName}
                   onChange={(e) => setTempName(e.target.value)}
@@ -231,6 +257,7 @@ export default function MatchCard({
                     color: '#041d15',
                     cursor: 'pointer',
                     display: 'flex',
+                    flexShrink: 0,
                   }}
                 >
                   <Check size={12} />
@@ -245,6 +272,7 @@ export default function MatchCard({
                     color: '#fff',
                     cursor: 'pointer',
                     display: 'flex',
+                    flexShrink: 0,
                   }}
                 >
                   <X size={12} />
@@ -257,20 +285,31 @@ export default function MatchCard({
                   title={team ? 'Klik untuk langsung meloloskan tim' : ''}
                   style={{
                     flex: 1,
+                    minWidth: 0,
                     fontSize: '13px',
                     cursor: team ? 'pointer' : 'default',
-                    color: isWinner ? '#34d399' : isLoser ? '#94a3b8' : team ? '#f0fdf4' : '#64748b',
+                    color: isWinner
+                      ? '#34d399'
+                      : isLoser
+                      ? '#94a3b8'
+                      : team
+                      ? '#f0fdf4'
+                      : isLosePlaceholder
+                      ? '#fca5a5'
+                      : '#64748b',
                     fontWeight: isWinner ? 700 : 500,
+                    fontStyle: !team ? 'italic' : 'normal',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '6px',
+                    paddingRight: '6px',
                   }}
                 >
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {team ? team.name : 'Menunggu Pemenang'}
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', paddingRight: '4px' }}>
+                    {team ? team.name : placeholderText}
                   </span>
 
                   {/* LABEL PEMENANG / KALAH */}
@@ -284,6 +323,7 @@ export default function MatchCard({
                         padding: '1px 5px',
                         borderRadius: '4px',
                         flexShrink: 0,
+                        fontStyle: 'normal',
                       }}
                     >
                       WIN
@@ -299,6 +339,7 @@ export default function MatchCard({
                         padding: '1px 5px',
                         borderRadius: '4px',
                         flexShrink: 0,
+                        fontStyle: 'normal',
                       }}
                     >
                       {match.loseToLabel === 'GUGUR' ? 'OUT' : 'LOSE'}
@@ -317,6 +358,7 @@ export default function MatchCard({
                       cursor: 'pointer',
                       padding: '2px',
                       display: 'flex',
+                      flexShrink: 0,
                     }}
                   >
                     <Edit2 size={12} />
@@ -340,6 +382,7 @@ export default function MatchCard({
                 padding: '3px',
                 fontSize: '12px',
                 fontWeight: 700,
+                flexShrink: 0,
               }}
             />
           </div>

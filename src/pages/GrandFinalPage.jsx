@@ -79,6 +79,7 @@ export default function GrandFinalPage({
           </div>
           <MatchCard
             match={grandFinalMatch}
+            allMatches={matches}
             bestOf={bestOf}
             onWin={onWin}
             onScore={onScore}

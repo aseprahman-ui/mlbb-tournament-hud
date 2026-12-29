@@ -69,6 +69,7 @@ export default function Top8Page({
               </div>
               <MatchCard
                 match={match}
+                allMatches={matches}
                 bestOf={bestOf}
                 onWin={onWin}
                 onScore={onScore}

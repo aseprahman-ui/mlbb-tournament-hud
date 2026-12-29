@@ -1,13 +1,87 @@
 import React, { useRef, useState, useLayoutEffect } from 'react';
-import { Trophy, Swords, ShieldAlert, Crown } from 'lucide-react';
+import { Trophy, Swords, ShieldAlert, Info } from 'lucide-react';
 import MatchCard from './MatchCard';
 
 function getRoundTitle(r, isLast, bracketType) {
   if (r === 0) return bracketType === 'lower' ? 'LOWER PLAY-IN' : 'PLAY-IN';
   if (isLast && bracketType === 'upper') return 'UPPER FINAL';
   if (isLast && bracketType === 'lower') return 'LOWER FINAL';
-  if (bracketType === 'final') return 'GRAND FINAL';
   return `BABAK ${r}`;
+}
+
+function BracketLegend() {
+  const items = [
+    { code: 'U1-1', desc: 'Upper Bracket Babak 1, Match ke-1', color: '#34d399' },
+    { code: 'U2-1', desc: 'Upper Bracket Babak 2, Match ke-1 (dst.)', color: '#34d399' },
+    { code: 'LPI-1', desc: 'Lower Play-In (penyisihan awal Lower Bracket)', color: '#22d3ee' },
+    { code: 'L1-1', desc: 'Lower Bracket Babak 1, Match ke-1 (dst.)', color: '#f87171' },
+    { code: 'UF', desc: 'Upper Final (Final Upper Bracket)', color: '#fbbf24' },
+    { code: 'LF', desc: 'Lower Final (Final Lower Bracket)', color: '#fbbf24' },
+    { code: 'GF', desc: 'Grand Final (Juara UF vs Juara LF)', color: '#fbbf24' },
+    { code: 'W→', desc: 'Pemenang lanjut ke pertandingan tersebut', color: '#34d399' },
+    { code: 'L↓', desc: 'Tim kalah turun ke Lower Bracket', color: '#f87171' },
+    { code: 'Kalah U1-1', desc: 'Slot diisi tim yang kalah dari match U1-1', color: '#fca5a5' },
+    { code: 'Menang L1-1', desc: 'Slot diisi pemenang dari match L1-1', color: '#94a3b8' },
+  ];
+
+  return (
+    <div
+      style={{
+        padding: '14px 16px',
+        borderRadius: '12px',
+        background: 'rgba(4, 20, 15, 0.78)',
+        border: '1px solid #134636',
+        fontSize: '12px',
+        color: '#cbd5e1',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '7px',
+          color: '#34d399',
+          fontWeight: 700,
+          letterSpacing: '0.05em',
+          marginBottom: '10px',
+          paddingBottom: '8px',
+          borderBottom: '1px solid #134636',
+        }}
+      >
+        <Info size={15} />
+        <span>KETERANGAN &amp; ARTI KODE BAGAN</span>
+      </div>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: '8px 18px',
+        }}
+      >
+        {items.map((item) => (
+          <div key={item.code} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{
+                background: `${item.color}1f`,
+                color: item.color,
+                border: `1px solid ${item.color}55`,
+                borderRadius: '5px',
+                padding: '2px 7px',
+                fontWeight: 700,
+                fontSize: '10px',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              {item.code}
+            </span>
+            <span style={{ color: '#94a3b8', fontSize: '11px' }}>{item.desc}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function BracketSection({
@@ -17,6 +91,7 @@ function BracketSection({
   color,
   bracketType,
   matches,
+  allMatches,
   bestOf,
   onWin,
   onScore,
@@ -80,6 +155,7 @@ function BracketSection({
         border: `1px solid ${color}55`,
         borderRadius: '14px',
         padding: '18px 20px',
+        boxSizing: 'border-box',
       }}
     >
       <div
@@ -126,10 +202,10 @@ function BracketSection({
           alignItems: 'stretch',
           gap: '48px',
           overflowX: 'auto',
-          paddingBottom: '8px',
+          padding: '0 28px 12px 2px',
+          boxSizing: 'border-box',
         }}
       >
-        {/* LAYER SVG GARIS PENGHUBUNG (ANTI PATAH) */}
         <svg
           style={{
             position: 'absolute',
@@ -160,7 +236,17 @@ function BracketSection({
           const isLastRound = rIdx === rounds.length - 1;
 
           return (
-            <div key={r} style={{ display: 'flex', flexDirection: 'column', minWidth: '280px', zIndex: 2 }}>
+            <div
+              key={r}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                width: '320px',
+                minWidth: '320px',
+                flexShrink: 0,
+                zIndex: 2,
+              }}
+            >
               <h3
                 style={{
                   margin: '0 0 14px 0',
@@ -187,6 +273,7 @@ function BracketSection({
                   <MatchCard
                     key={m.id}
                     match={m}
+                    allMatches={allMatches}
                     bestOf={bestOf}
                     onWin={onWin}
                     onScore={onScore}
@@ -223,7 +310,7 @@ export default function BracketView({
   const champion = championMatch?.winner;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {champion && (
         <div
           style={{
@@ -265,6 +352,7 @@ export default function BracketView({
         color="#34d399"
         bracketType="upper"
         matches={upperMatches}
+        allMatches={matches}
         bestOf={bestOf}
         onWin={onWin}
         onScore={onScore}
@@ -281,6 +369,7 @@ export default function BracketView({
           color="#f87171"
           bracketType="lower"
           matches={lowerMatches}
+          allMatches={matches}
           bestOf={bestOf}
           onWin={onWin}
           onScore={onScore}
@@ -290,22 +379,8 @@ export default function BracketView({
         />
       )}
 
-      {finalMatches.length > 0 && (
-        <BracketSection
-          title="GRAND FINAL"
-          subtitle="Juara Final Upper Bracket (UF) vs Juara Final Lower Bracket (LF)"
-          icon={<Crown size={18} />}
-          color="#fbbf24"
-          bracketType="final"
-          matches={finalMatches}
-          bestOf={bestOf}
-          onWin={onWin}
-          onScore={onScore}
-          onEditTeam={onEditTeam}
-          onUpdateLogo={onUpdateLogo}
-          onChangeBestOf={onChangeBestOf}
-        />
-      )}
+      {/* KETERANGAN KODE BAGAN DI PALING BAWAH */}
+      <BracketLegend />
     </div>
   );
 }

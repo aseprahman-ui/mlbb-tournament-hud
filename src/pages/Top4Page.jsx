@@ -68,6 +68,7 @@ export default function Top4Page({
               </div>
               <MatchCard
                 match={match}
+                allMatches={matches}
                 bestOf={bestOf}
                 onWin={onWin}
                 onScore={onScore}
