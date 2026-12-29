@@ -93,11 +93,7 @@ function BracketSection({
   matches,
   allMatches,
   bestOf,
-  onWin,
-  onScore,
-  onEditTeam,
-  onUpdateLogo,
-  onChangeBestOf,
+  activeMatchId,
 }) {
   const containerRef = useRef(null);
   const [lines, setLines] = useState([]);
@@ -275,11 +271,7 @@ function BracketSection({
                     match={m}
                     allMatches={allMatches}
                     bestOf={bestOf}
-                    onWin={onWin}
-                    onScore={onScore}
-                    onEditTeam={onEditTeam}
-                    onUpdateLogo={onUpdateLogo}
-                    onChangeBestOf={onChangeBestOf}
+                    isActive={m.id === activeMatchId}
                   />
                 ))}
               </div>
@@ -294,11 +286,7 @@ function BracketSection({
 export default function BracketView({
   matches,
   bestOf = 3,
-  onWin,
-  onScore,
-  onEditTeam,
-  onUpdateLogo,
-  onChangeBestOf,
+  activeMatchId = null,
 }) {
   const upperMatches = matches.filter((m) => !m.bracket || m.bracket === 'upper');
   const lowerMatches = matches.filter((m) => m.bracket === 'lower');
@@ -354,11 +342,7 @@ export default function BracketView({
         matches={upperMatches}
         allMatches={matches}
         bestOf={bestOf}
-        onWin={onWin}
-        onScore={onScore}
-        onEditTeam={onEditTeam}
-        onUpdateLogo={onUpdateLogo}
-        onChangeBestOf={onChangeBestOf}
+        activeMatchId={activeMatchId}
       />
 
       {lowerMatches.length > 0 && (
@@ -371,11 +355,7 @@ export default function BracketView({
           matches={lowerMatches}
           allMatches={matches}
           bestOf={bestOf}
-          onWin={onWin}
-          onScore={onScore}
-          onEditTeam={onEditTeam}
-          onUpdateLogo={onUpdateLogo}
-          onChangeBestOf={onChangeBestOf}
+          activeMatchId={activeMatchId}
         />
       )}
 

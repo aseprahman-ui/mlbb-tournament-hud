@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Edit2, Check, X, Users, Shuffle, Search, ImagePlus } from 'lucide-react';
+import { Plus, Trash2, Edit2, Check, X, Users, Shuffle, Search, ImagePlus, ListOrdered } from 'lucide-react';
 import { compressImage } from '../utils/imageHelper';
 
 export default function TeamSidebar({
@@ -10,11 +10,13 @@ export default function TeamSidebar({
   onBestOfChange,
   onAddTeams,
   onEditTeam,
+  onUpdateSeed,
   onUpdateLogo,
   onDeleteTeam,
   onClearTeams,
   onFillSample,
   onGenerate,
+  onGenerateBySeed,
 }) {
   const [bulkMode, setBulkMode] = useState(true);
   const [inputText, setInputText] = useState('');
@@ -158,7 +160,7 @@ export default function TeamSidebar({
       </button>
 
       {/* Header Daftar Tim + Search */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', fontSize: '12px', color: '#94a3b8' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px', fontSize: '12px', color: '#94a3b8' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: '5px', textTransform: 'uppercase' }}>
           <Users size={14} color="#34d399" /> Tim ({teams.length})
         </span>
@@ -168,6 +170,10 @@ export default function TeamSidebar({
           </button>
         )}
       </div>
+
+      <p style={{ fontSize: '10px', color: '#64748b', margin: '0 0 8px' }}>
+        Isi kolom <b style={{ color: '#22d3ee' }}>#</b> untuk nomor konclong (1 vs 2, 3 vs 4, dst).
+      </p>
 
       {teams.length > 3 && (
         <div style={{ position: 'relative', marginBottom: '8px' }}>
@@ -186,15 +192,37 @@ export default function TeamSidebar({
       <div style={{ flex: 1, minHeight: '100px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '5px', marginBottom: '12px' }}>
         {filteredTeams.map((team, idx) => (
           <div key={team.id} style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px',
-            background: '#08231b', padding: '7px 10px', borderRadius: '8px', border: '1px solid #134636'
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px',
+            background: '#08231b', padding: '6px 8px', borderRadius: '8px', border: '1px solid #134636'
           }}>
+            {/* INPUT NOMOR KONCLONG */}
+            <input
+              type="number"
+              min="1"
+              placeholder={String(idx + 1)}
+              value={team.seed ?? ''}
+              onChange={(e) => onUpdateSeed && onUpdateSeed(team.id, e.target.value)}
+              title="Nomor Konclong / Undian (misal: 1 ketemu 2, 3 ketemu 4)"
+              style={{
+                width: '36px',
+                padding: '4px 2px',
+                textAlign: 'center',
+                borderRadius: '6px',
+                background: '#04140f',
+                color: '#22d3ee',
+                border: '1px solid rgba(34, 211, 238, 0.45)',
+                fontSize: '11px',
+                fontWeight: 700,
+                flexShrink: 0,
+              }}
+            />
+
             <button
               type="button"
               onClick={() => triggerLogoUpload(team.id)}
               title="Upload / ganti logo tim"
               style={{
-                width: '26px', height: '26px', borderRadius: '6px', padding: 0,
+                width: '24px', height: '24px', borderRadius: '6px', padding: 0,
                 background: '#04140f', border: '1px solid #1b664f', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 overflow: 'hidden', flexShrink: 0
@@ -203,12 +231,12 @@ export default function TeamSidebar({
               {team.logo ? (
                 <img src={team.logo} alt={team.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
-                <ImagePlus size={13} color="#34d399" />
+                <ImagePlus size={12} color="#34d399" />
               )}
             </button>
 
             {editingId === team.id ? (
-              <div style={{ display: 'flex', gap: '4px', flex: 1 }}>
+              <div style={{ display: 'flex', gap: '4px', flex: 1, minWidth: 0 }}>
                 <input
                   value={editingName}
                   onChange={(e) => setEditingName(e.target.value)}
@@ -221,13 +249,12 @@ export default function TeamSidebar({
               </div>
             ) : (
               <>
-                <span style={{ flex: 1, fontSize: '13px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  <span style={{ color: '#34d399', fontSize: '11px', marginRight: '5px' }}>{idx + 1}.</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: '12px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {team.name}
                 </span>
-                <div style={{ display: 'flex', gap: '4px' }}>
-                  <button onClick={() => { setEditingId(team.id); setEditingName(team.name); }} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}><Edit2 size={13} /></button>
-                  <button onClick={() => onDeleteTeam(team.id)} style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer' }}><Trash2 size={13} /></button>
+                <div style={{ display: 'flex', gap: '2px', flexShrink: 0 }}>
+                  <button onClick={() => { setEditingId(team.id); setEditingName(team.name); }} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '2px' }}><Edit2 size={12} /></button>
+                  <button onClick={() => onDeleteTeam(team.id)} style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '2px' }}><Trash2 size={12} /></button>
                 </div>
               </>
             )}
@@ -240,18 +267,34 @@ export default function TeamSidebar({
         )}
       </div>
 
-      <button
-        onClick={onGenerate}
-        className="font-display"
-        style={{
-          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-          background: '#34d399', color: '#041d15', fontWeight: 700, border: 'none',
-          borderRadius: '10px', padding: '12px', cursor: 'pointer', fontSize: '17px',
-          boxShadow: '0 0 20px rgba(52, 211, 153, 0.25)'
-        }}
-      >
-        <Shuffle size={18} /> ACAK &amp; BUAT BAGAN
-      </button>
+      {/* 2 TOMBOL GENERATE BAGAN */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+        <button
+          onClick={onGenerate}
+          className="font-display"
+          style={{
+            width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+            background: '#34d399', color: '#041d15', fontWeight: 700, border: 'none',
+            borderRadius: '10px', padding: '10px', cursor: 'pointer', fontSize: '16px',
+            boxShadow: '0 0 18px rgba(52, 211, 153, 0.25)'
+          }}
+        >
+          <Shuffle size={17} /> ACAK &amp; BUAT BAGAN
+        </button>
+
+        <button
+          onClick={onGenerateBySeed}
+          className="font-display"
+          style={{
+            width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+            background: 'rgba(34, 211, 238, 0.14)', color: '#22d3ee', fontWeight: 700,
+            border: '1px solid #22d3ee', borderRadius: '10px', padding: '9px',
+            cursor: 'pointer', fontSize: '15px'
+          }}
+        >
+          <ListOrdered size={17} /> BUAT SESUAI NOMOR
+        </button>
+      </div>
     </aside>
   );
 }

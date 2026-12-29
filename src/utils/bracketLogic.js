@@ -16,9 +16,16 @@ export function getWinsRequired(bestOf) {
   return Math.ceil(bestOf / 2);
 }
 
-export function generateMatches(teams, format) {
-  const shuffled = shuffleArray(teams);
-  const n = shuffled.length;
+export function generateMatches(teams, format, useSeedOrder = false) {
+  const ordered = useSeedOrder
+    ? [...teams].sort((a, b) => {
+        const seedA = a.seed ? Number(a.seed) : Number.MAX_SAFE_INTEGER;
+        const seedB = b.seed ? Number(b.seed) : Number.MAX_SAFE_INTEGER;
+        return seedA - seedB;
+      })
+    : shuffleArray(teams);
+
+  const n = ordered.length;
   const generated = [];
 
   if (n < 2) return [];
@@ -34,8 +41,10 @@ export function generateMatches(teams, format) {
           bracket: 'group',
           round: 1,
           order: idCounter,
-          team1: shuffled[i],
-          team2: shuffled[j],
+          team1: ordered[i],
+          team2: ordered[j],
+          seed1: useSeedOrder ? (ordered[i].seed || i + 1) : null,
+          seed2: useSeedOrder ? (ordered[j].seed || j + 1) : null,
           score1: 0,
           score2: 0,
           winner: null,
@@ -71,6 +80,8 @@ export function generateMatches(teams, format) {
         order: m + 1,
         team1: null,
         team2: null,
+        seed1: null,
+        seed2: null,
         score1: 0,
         score2: 0,
         winner: null,
@@ -116,6 +127,8 @@ export function generateMatches(teams, format) {
           order: m + 1,
           team1: null,
           team2: null,
+          seed1: null,
+          seed2: null,
           score1: 0,
           score2: 0,
           winner: null,
@@ -180,6 +193,8 @@ export function generateMatches(teams, format) {
       order: 1,
       team1: null,
       team2: null,
+      seed1: null,
+      seed2: null,
       score1: 0,
       score2: 0,
       winner: null,
@@ -214,14 +229,21 @@ export function generateMatches(teams, format) {
       const r1Slot = i % 2 === 0 ? 'team2' : 'team1';
       const targetMatch = upperMap[1][r1Idx];
 
+      const t1 = ordered[teamIdx++];
+      const t2 = ordered[teamIdx++];
+      const s1 = teamIdx - 1;
+      const s2 = teamIdx;
+
       const piMatch = {
         id: label,
         label,
         bracket: 'upper',
         round: 0,
         order: i + 1,
-        team1: shuffled[teamIdx++],
-        team2: shuffled[teamIdx++],
+        team1: t1,
+        team2: t2,
+        seed1: t1?.seed || s1,
+        seed2: t2?.seed || s2,
         score1: 0,
         score2: 0,
         winner: null,
@@ -233,7 +255,6 @@ export function generateMatches(teams, format) {
         loseToLabel: 'GUGUR',
       };
 
-      // Di Double Elimination: yang kalah di Play-In TURUN ke Lower Bracket Play-In (tidak langsung gugur!)
       if (format === 'double' && lowerMap[1]) {
         const lpLabel = `LPI-${i + 1}`;
         const lowerTargetIdx = Math.floor(r1Idx / 2);
@@ -244,10 +265,12 @@ export function generateMatches(teams, format) {
           id: lpLabel,
           label: lpLabel,
           bracket: 'lower',
-          round: 0, // Round 0 Lower Bracket
+          round: 0,
           order: i + 1,
           team1: null,
           team2: null,
+          seed1: null,
+          seed2: null,
           score1: 0,
           score2: 0,
           winner: null,
@@ -259,12 +282,10 @@ export function generateMatches(teams, format) {
           loseToLabel: 'GUGUR',
         };
 
-        // Kalah dari PI-x -> masuk team1 LPI-x
         piMatch.loserNextMatchId = lpiMatch.id;
         piMatch.loserNextSlot = 'team1';
         piMatch.loseToLabel = lpiMatch.label;
 
-        // Kalah dari U1 targetMatch -> masuk team2 LPI-x (bukan langsung ke L1)
         targetMatch.loserNextMatchId = lpiMatch.id;
         targetMatch.loserNextSlot = 'team2';
         targetMatch.loseToLabel = lpiMatch.label;
@@ -281,10 +302,14 @@ export function generateMatches(teams, format) {
   const reservedSlots = new Set(playInMatches.map((p) => `${p.nextMatchId}:${p.nextSlot}`));
   upperMap[1].forEach((m) => {
     if (!reservedSlots.has(`${m.id}:team1`) && teamIdx < n) {
-      m.team1 = shuffled[teamIdx++];
+      const t = ordered[teamIdx++];
+      m.team1 = t;
+      m.seed1 = t?.seed || teamIdx;
     }
     if (!reservedSlots.has(`${m.id}:team2`) && teamIdx < n) {
-      m.team2 = shuffled[teamIdx++];
+      const t = ordered[teamIdx++];
+      m.team2 = t;
+      m.seed2 = t?.seed || teamIdx;
     }
   });
 
