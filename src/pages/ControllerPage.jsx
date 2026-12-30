@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Sliders, Radio, Plus, Minus, Trophy, Search, RotateCcw } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Sliders, Radio, Plus, Minus, Trophy, Search, RotateCcw, Download, Upload } from 'lucide-react';
 import TeamSidebar from '../components/TeamSidebar';
 import { getWinsRequired } from '../utils/bracketLogic';
 
@@ -24,9 +24,20 @@ export default function ControllerPage({
   onWin,
   onScore,
   onChangeBestOf,
+  onExport,
+  onImport,
 }) {
   const [filterBracket, setFilterBracket] = useState('all');
   const [search, setSearch] = useState('');
+  const fileInputRef = useRef(null);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file && onImport) {
+      onImport(file);
+    }
+    e.target.value = '';
+  };
 
   const filteredMatches = matches.filter((m) => {
     const matchBracket =
@@ -109,6 +120,40 @@ export default function ControllerPage({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <button
+              onClick={onExport}
+              title="Download Backup JSON"
+              style={{
+                display: 'flex', alignItems: 'center', gap: '5px',
+                padding: '6px 11px', borderRadius: '8px', fontSize: '11px', fontWeight: 700,
+                background: 'rgba(52, 211, 153, 0.14)', color: '#34d399',
+                border: '1px solid rgba(52, 211, 153, 0.45)', cursor: 'pointer',
+              }}
+            >
+              <Download size={13} /> Backup JSON
+            </button>
+
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              title="Upload / Restore Backup JSON"
+              style={{
+                display: 'flex', alignItems: 'center', gap: '5px',
+                padding: '6px 11px', borderRadius: '8px', fontSize: '11px', fontWeight: 700,
+                background: 'rgba(34, 211, 238, 0.14)', color: '#22d3ee',
+                border: '1px solid rgba(34, 211, 238, 0.45)', cursor: 'pointer',
+              }}
+            >
+              <Upload size={13} /> Upload JSON
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              style={{ display: 'none' }}
+              onChange={handleFileChange}
+            />
+
             <div style={{ position: 'relative' }}>
               <Search size={13} color="#64748b" style={{ position: 'absolute', left: '10px', top: '9px' }} />
               <input

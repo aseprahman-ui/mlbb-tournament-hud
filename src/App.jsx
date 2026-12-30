@@ -70,6 +70,7 @@ export default function App() {
         setActiveMatchId(e.newValue || null);
       }
       if (e.key === 'mlbb_title' && e.newValue) setTitle(e.newValue);
+      if (e.key === 'mlbb_tournament_logo') setTournamentLogo(e.newValue || '');
       if (e.key === 'mlbb_format' && e.newValue) setFormat(e.newValue);
       if (e.key === 'mlbb_bestof' && e.newValue) setBestOf(Number(e.newValue) || 3);
     };
@@ -293,6 +294,31 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const handleImport = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target.result);
+        if (!Array.isArray(data.teams) || !Array.isArray(data.matches)) {
+          alert('Format file JSON tidak valid! Pastikan ini file backup dari aplikasi ini.');
+          return;
+        }
+        if (typeof data.title === 'string') setTitle(data.title);
+        if (typeof data.tournamentLogo === 'string') setTournamentLogo(data.tournamentLogo);
+        if (data.format) setFormat(data.format);
+        if (data.bestOf) setBestOf(Number(data.bestOf) || 3);
+        setTeams(data.teams);
+        setMatches(data.matches);
+        setActiveMatchId(data.activeMatchId || null);
+        alert(`Backup "${data.title || 'Turnamen'}" berhasil dipulihkan (${data.teams.length} tim, ${data.matches.length} match)!`);
+      } catch {
+        alert('Gagal membaca file JSON. Pastikan file tidak rusak.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const isQualifyPage = route === '#/kualifikasi' || route === '' || route === '#/';
 
   return (
@@ -442,6 +468,8 @@ export default function App() {
             onWin={setWinner}
             onScore={handleScore}
             onChangeBestOf={handleChangeMatchBestOf}
+            onExport={handleExport}
+            onImport={handleImport}
           />
         )}
       </main>

@@ -218,15 +218,19 @@ export function generateMatches(teams, format, useSeedOrder = false) {
     lowerFinal.winToLabel = 'GF';
   }
 
-  // === PLAY-IN (ROUND 0) JIKA TIM GANJIL / BUKAN PANGKAT 2 ===
+  // === PLAY-IN (ROUND 0) SEIMBANG ATAS-BAWAH ===
   const playInMatches = [];
   let teamIdx = 0;
 
   if (playInCount > 0) {
+    const totalR1 = upperMap[1].length;
+    const half = Math.ceil(totalR1 / 2);
+
     for (let i = 0; i < playInCount; i++) {
       const label = `PI-${i + 1}`;
-      const r1Idx = Math.floor(i / 2);
-      const r1Slot = i % 2 === 0 ? 'team2' : 'team1';
+      // PI-1 -> U1-1 (paruh atas), PI-2 -> U1-5 (paruh bawah), PI-3 -> U1-2, PI-4 -> U1-6, dst.
+      const r1Idx = i % 2 === 0 ? Math.floor(i / 2) : half + Math.floor(i / 2);
+      const r1Slot = 'team2';
       const targetMatch = upperMap[1][r1Idx];
 
       const t1 = ordered[teamIdx++];
@@ -282,19 +286,21 @@ export function generateMatches(teams, format, useSeedOrder = false) {
           loseToLabel: 'GUGUR',
         };
 
+        // Kalah dari PI-x -> masuk team1 LPI-x
         piMatch.loserNextMatchId = lpiMatch.id;
         piMatch.loserNextSlot = 'team1';
         piMatch.loseToLabel = lpiMatch.label;
 
+        // Kalah dari U1 targetMatch -> masuk team2 LPI-x
         targetMatch.loserNextMatchId = lpiMatch.id;
         targetMatch.loserNextSlot = 'team2';
         targetMatch.loseToLabel = lpiMatch.label;
 
-        generated.unshift(lpiMatch);
+        generated.push(lpiMatch);
       }
 
       playInMatches.push(piMatch);
-      generated.unshift(piMatch);
+      generated.push(piMatch);
     }
   }
 
